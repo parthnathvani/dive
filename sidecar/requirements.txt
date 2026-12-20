@@ -1,0 +1,48 @@
+# Skydive Assistant Python Sidecar Dependencies
+# Computer vision, UI automation, voice processing, and IPC
+
+# Core dependencies
+numpy>=1.24.0
+opencv-python>=4.8.0
+pillow>=10.0.0
+
+# Screen capture
+dxcam>=0.3.0
+mss>=9.0.0
+
+# Windows UI Automation
+pywinauto>=0.6.8
+comtypes>=1.2.0
+
+# Browser automation
+playwright>=1.40.0
+
+# Voice processing
+sounddevice>=0.4.6
+silero-vad>=4.0.0
+faster-whisper>=1.0.0
+kokoro-onnx>=0.1.0
+aiortc>=1.9.0
+
+# Async and networking
+aiohttp>=3.9.0
+websockets>=12.0
+asyncio-mqtt>=0.12.0
+
+# IPC and serialization
+msgpack>=1.0.0
+pyzmq>=25.0.0
+
+# Utilities
+pydantic>=2.5.0
+pyyaml>=6.0
+loguru>=0.7.0
+python-dotenv>=1.0.0
+
+# Testing
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+pytest-mock>=3.12.0
+
+# Type hints
+typing-extensions>=4.8.0
