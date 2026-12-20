@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import {
   HudDock,
@@ -81,6 +81,8 @@ const HUD: React.FC<HUDProps> = ({
 
   // Listen for IPC events from Rust core
   useEffect(() => {
+    if (!isTauri()) return;
+
     const unlisten = listen<IpcEvent>('ipc-event', (event) => {
       const payload = event.payload;
 
@@ -158,7 +160,9 @@ const HUD: React.FC<HUDProps> = ({
         killSwitchRef.current = transition.state;
         if (transition.triggered) {
           killSwitchRef.current = resetKillSwitch(killSwitchRef.current);
-          void invoke('trigger_kill_switch');
+          if (isTauri()) {
+            void invoke('trigger_kill_switch');
+          }
           onClose();
         }
       }
@@ -191,7 +195,9 @@ const HUD: React.FC<HUDProps> = ({
         action: current.action,
         approved,
       });
-      await invoke('ipc_request', { request: JSON.stringify(request) });
+      if (isTauri()) {
+        await invoke('ipc_request', { request: JSON.stringify(request) });
+      }
     } catch (error) {
       console.error('Failed to submit safety gate decision:', error);
     }

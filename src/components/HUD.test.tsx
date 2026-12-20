@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { HudDock, AssistantMode, IpcEvent } from '../types/ipc';
 import HUD from './HUD';
@@ -19,6 +19,7 @@ describe('HUD Component', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(isTauri).mockReturnValue(true);
     vi.useFakeTimers();
     eventCallback = null;
     vi.mocked(listen).mockImplementation(async (_name, cb) => {

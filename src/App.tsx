@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import {
   createKillSwitchState,
@@ -25,6 +25,7 @@ import './components/Settings.css';
 import './App.css';
 
 function App() {
+  const isNativeApp = isTauri();
   const [hudVisible, setHudVisible] = useState(false);
   const [hudDock, setHudDock] = useState<HudDock>('pill');
   const [assistantMode, setAssistantMode] = useState<AssistantMode>('overview');
@@ -37,11 +38,12 @@ function App() {
 
   // Load initial settings
   useEffect(() => {
+    if (!isNativeApp) return;
+
     loadSettings();
     loadOverlayConfig();
-    const cleanup = setupEventListeners();
-    return cleanup;
-  }, []);
+    return setupEventListeners();
+  }, [isNativeApp]);
 
   const loadSettings = async () => {
     try {
@@ -98,6 +100,8 @@ function App() {
   const toggleHud = useCallback(async () => {
     const newVisible = !hudVisible;
     setHudVisible(newVisible);
+    if (!isNativeApp) return;
+
     try {
       if (newVisible) {
         await invoke('show_hud', { dock: hudDock });
@@ -108,10 +112,17 @@ function App() {
       console.error('Failed to toggle HUD:', error);
       setHudVisible(hudVisible); // Revert on error
     }
-  }, [hudVisible, hudDock]);
+  }, [hudVisible, hudDock, isNativeApp]);
 
   const handleDockChange = useCallback(async (dock: HudDock) => {
     setHudDock(dock);
+    if (!isNativeApp) {
+      if (settings) {
+        setSettings(prev => prev ? { ...prev, overlay: { ...prev.overlay, dock } } : null);
+      }
+      return;
+    }
+
     try {
       await invoke('set_hud_dock', { dock });
       if (settings) {
@@ -120,13 +131,19 @@ function App() {
     } catch (error) {
       console.error('Failed to change dock:', error);
     }
-  }, [settings]);
+  }, [isNativeApp, settings]);
 
   const handleModeChange = useCallback((mode: AssistantMode) => {
     setAssistantMode(mode);
   }, []);
 
   const handleKillSwitch = useCallback(async () => {
+    if (!isNativeApp) {
+      setHudVisible(false);
+      setAssistantMode('overview');
+      return;
+    }
+
     try {
       await invoke('trigger_kill_switch');
       setHudVisible(false);
@@ -134,7 +151,7 @@ function App() {
     } catch (error) {
       console.error('Failed to trigger kill switch:', error);
     }
-  }, []);
+  }, [isNativeApp]);
 
   const handleSettingsChange = useCallback((newSettings: Settings) => {
     setSettings(newSettings);
@@ -180,7 +197,7 @@ function App() {
   return (
     <div className="skydive-app">
       {/* Main window content (hidden in production, shown for debugging) */}
-      <main className="main-content" hidden>
+      <main className="main-content" hidden={isNativeApp}>
         <div className="container">
           <header>
             <h1>Skydive Assistant</h1>

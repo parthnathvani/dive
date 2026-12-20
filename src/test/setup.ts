@@ -5,6 +5,7 @@ import '@testing-library/jest-dom';
 vi.mock('@tauri-apps/api/core', () => ({
   invoke: vi.fn(),
   listen: vi.fn(() => Promise.resolve(() => {})),
+  isTauri: vi.fn(() => false),
 }));
 
 vi.mock('@tauri-apps/api/event', () => ({

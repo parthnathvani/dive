@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import {
   HudDock,
@@ -35,6 +35,11 @@ function HudApp() {
   const killSwitchRef = React.useRef(createKillSwitchState());
 
   React.useEffect(() => {
+    if (!isTauri()) {
+      setState((prev) => ({ ...prev, visible: true }));
+      return;
+    }
+
     const unlisten = listen<IpcEvent>('ipc-event', (event) => {
       const payload = event.payload;
 
@@ -78,7 +83,9 @@ function HudApp() {
         killSwitchRef.current = transition.state;
         if (transition.triggered) {
           killSwitchRef.current = resetKillSwitch(killSwitchRef.current);
-          void invoke('trigger_kill_switch');
+          if (isTauri()) {
+            void invoke('trigger_kill_switch');
+          }
           setState((prev) => ({ ...prev, visible: false, mode: 'overview' }));
         }
       }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { invoke } from '@tauri-apps/api/core';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import {
   Settings,
   OverlayConfig,
@@ -26,7 +26,9 @@ const SettingsPanel: React.FC<SettingsProps> = ({ isOpen, onClose, onSettingsCha
 
   // Load settings on mount
   useEffect(() => {
-    loadSettings();
+    if (isTauri()) {
+      loadSettings();
+    }
   }, []);
 
   const loadSettings = async () => {
@@ -51,8 +53,10 @@ const SettingsPanel: React.FC<SettingsProps> = ({ isOpen, onClose, onSettingsCha
     };
     setSaveStatus('saving');
     try {
-      await invoke('update_settings', { settings: safeSettings });
-      await invoke('update_overlay_config', { config: safeSettings.overlay });
+      if (isTauri()) {
+        await invoke('update_settings', { settings: safeSettings });
+        await invoke('update_overlay_config', { config: safeSettings.overlay });
+      }
       onSettingsChange(safeSettings);
       setSaveStatus('saved');
       setTimeout(() => setSaveStatus('idle'), 2000);
